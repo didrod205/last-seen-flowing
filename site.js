@@ -82,7 +82,8 @@ export class AssistantMount {
     engine.requestConsent = async (info, composition) => {
       const decision = await ask(info, composition);
       const water = info.kind === "network" && Trail.WATERS.find((w) => w.name === info.peerLabel);
-      if (water && decision !== "decline") App.page.allow(water.id);
+      if (water && decision === "decline") App.page.declined.add(water.id);
+      else if (water) App.page.allow(water.id);
       return decision;
     };
     for (const button of document.querySelectorAll("[data-try]")) {

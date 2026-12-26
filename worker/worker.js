@@ -8,7 +8,7 @@ import { answerByRules } from "./rules.js";
 
 const MODEL = "@cf/openai/gpt-oss-20b";
 const ORIGINS = ["https://didrod205.github.io", "https://ninemile-tank.gdode2080.workers.dev"];
-const LIMIT = { neuronsPerDay: 7000, modelCallsPerIpPerDay: 160, requestsPerIpPerMinute: 60, requestsPerDay: 20000, hold: 40 };
+const LIMIT = { neuronsPerDay: 7000, modelCallsPerIpPerDay: 300, requestsPerIpPerMinute: 60, requestsPerDay: 20000, hold: 40 };
 const NEURONS = { input: 18182 / 1e6, output: 27273 / 1e6 };
 
 export class Meter extends DurableObject {
@@ -54,19 +54,21 @@ const flat = (m) => ({ ...m, content: typeof m.content === "string" ? m.content 
 async function byModel(env, body, meter) {
   let used = 0;
   const names = new Set((body.tools || []).map((t) => t.function.name));
+  let why = "";
   const late = new Promise((_, no) => setTimeout(no, 15000, new Error("The model took too long.")));
   try {
     // Now and then the model returns nothing. Ask it once more before the fixed rules take over.
     for (let go = 0; go < 2; go += 1) {
-      const out = await Promise.race([env.AI.run(MODEL, { messages: body.messages.map(flat), tools: body.tools, max_tokens: 900, temperature: go ? 0.4 : 0.1, reasoning_effort: "low" }), late]);
+      const out = await Promise.race([env.AI.run(MODEL, { messages: go ? [...body.messages.map(flat), { role: "user", content: "Continue. Call the next tool your instructions name, or give the final answer." }] : body.messages.map(flat), tools: body.tools, max_tokens: 900, temperature: go ? 0.4 : 0.1, reasoning_effort: "low" }), late]);
       used += out.usage ? out.usage.prompt_tokens * NEURONS.input + out.usage.completion_tokens * NEURONS.output : LIMIT.hold;
       const m = out.choices?.[0]?.message;
       const calls = (m?.tool_calls || []).filter((c) => names.has(c.function?.name)).map((c) => ({ id: c.id || "call_" + crypto.randomUUID().slice(0, 8), type: "function", function: { name: c.function.name, arguments: typeof c.function.arguments === "string" ? c.function.arguments || "{}" : JSON.stringify(c.function.arguments || {}) } }));
       const content = (m?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
       if (calls.length) return { content: "", tool_calls: calls };
       if (content && !content.includes("<|")) return { content };
+      why = `${out.choices?.[0]?.finish_reason}, ${out.usage?.completion_tokens} tokens, tools ${(m?.tool_calls || []).map((c) => c.function?.name).join(" ").slice(0, 80) || "none"}`;
     }
-    await meter.note("empty answer twice"); return null;
+    await meter.note(`empty answer twice: ${why}`); return null;
   } catch (e) { used += LIMIT.hold; await meter.note(String(e?.message || e).slice(0, 200)); return null; } finally { await meter.settle(used); }
 }
 

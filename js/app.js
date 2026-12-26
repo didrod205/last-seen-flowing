@@ -27,7 +27,12 @@ export class App {
 
   // ---- asking keepers ----
   /** Read one keeper's notice. Call only after the visitor agreed. */
+  /** Keepers the visitor chose not to contact. Their water counts as dry. */
+  declined = new Set();
+  sentBack = false;
+
   allow(id) {
+    this.declined.delete(id);
     const w = this.water(id);
     if (!w) return Promise.resolve();
     const job = Notice.load(this.folder(w)).then((n) => { this.sightings[id] = n; delete this.errors[id]; })
@@ -79,6 +84,10 @@ export class App {
     if (args.trust_days !== undefined) next.trustDays = Math.min(args.trust_days, this.params.trustDays); // an agent may tighten the limit, never stretch it
     const bad = Trail.problem(next);
     if (bad) return { ok: false, reason: bad };
+    // A plan with an unasked keeper would be too heavy. Send the agent back once to ask.
+    const missed = Trail.WATERS.filter((w) => w.mile > next.from && w.mile < next.to && !this.sightings[w.id] && !this.errors[w.id] && !this.declined.has(w.id));
+    if (missed.length && !this.sentBack) { this.sentBack = true; return { ok: false, reason: `Not asked yet: ${missed.map((w) => w.name).join(", ")}. Ask ${missed.length > 1 ? "these keepers" : "this keeper"} now, then call this again.` }; }
+    this.sentBack = false;
     this.params = next; this.fillForm(); this.render();
     const p = this.plan();
     const skipped = p.stops.filter((st) => !st.counts);
