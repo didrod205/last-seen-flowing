@@ -99,6 +99,7 @@ body[data-role=keeper] .tries{display:none}
 #agent-app .ns-consent-sub,#agent-app .ns-consent-req{font-size:15px}
 #agent-app .ns-consent-actions{display:flex;flex-wrap:wrap;gap:8px}
 #agent-app .ns-consent-actions button{white-space:nowrap;min-height:44px;font-size:15px}
+#agent-app .ns-consent-actions .ghost{background:#fff;color:var(--water);border:1.5px solid var(--water)}
 #agent-app .ns-msgs:has(.ns-consent-actions)>.ns-turn-status{display:none}
 #agent-app .ns-settings-body label{margin:4px 0;font-weight:400}
 #agent-app input[type=radio]{width:auto}

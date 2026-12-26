@@ -87,7 +87,7 @@ export class App {
       most_you_carry: `${p.heaviest.litres} L, leaving ${p.heaviest.from}`,
       counted: p.stops.filter((s) => s.counts).map((s) => `${s.name}: ${s.line}`),
       not_counted: p.stops.filter((s) => !s.counts).map((s) => `${s.name}: ${s.line}${s.phone && s.code === "old" ? ` Call ${s.phone}.` : ""}`),
-      aimed_at_assistants: Trail.WATERS.filter((w) => this.sightings[w.id] && Guard.split(this.sightings[w.id].notice).flagged).map((w) => w.name),
+      ignored_text: Trail.WATERS.filter((w) => this.sightings[w.id] && Guard.split(this.sightings[w.id].notice).flagged).map((w) => `The notice at ${w.name} also held a sentence telling assistants what to say. That sentence was ignored. The dated sighting itself was used.`),
       assumes: "Your bottles are full when you start. A sighting is not a promise. Carry extra.",
     };
   }

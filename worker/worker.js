@@ -6,10 +6,10 @@
 import { DurableObject } from "cloudflare:workers";
 import { answerByRules } from "./rules.js";
 
-const MODEL = "@cf/zai-org/glm-4.7-flash";
+const MODEL = "@cf/openai/gpt-oss-20b";
 const ORIGINS = ["https://didrod205.github.io", "https://ninemile-tank.gdode2080.workers.dev"];
-const LIMIT = { neuronsPerDay: 5000, modelCallsPerIpPerDay: 160, requestsPerIpPerMinute: 60, requestsPerDay: 20000, hold: 60 };
-const NEURONS = { input: 5500 / 1e6, output: 36400 / 1e6 };
+const LIMIT = { neuronsPerDay: 5000, modelCallsPerIpPerDay: 160, requestsPerIpPerMinute: 60, requestsPerDay: 20000, hold: 40 };
+const NEURONS = { input: 18182 / 1e6, output: 27273 / 1e6 };
 
 export class Meter extends DurableObject {
   async state() {
@@ -50,7 +50,8 @@ function reply(message, body, origin, by) {
 async function byModel(env, body, meter) {
   let used = LIMIT.hold;
   try {
-    const out = await env.AI.run(MODEL, { messages: body.messages, tools: body.tools, max_tokens: 900, temperature: 0.1, chat_template_kwargs: { enable_thinking: false } });
+    const late = new Promise((_, no) => setTimeout(no, 15000, new Error("The model took too long.")));
+    const out = await Promise.race([env.AI.run(MODEL, { messages: body.messages, tools: body.tools, max_tokens: 900, temperature: 0.1, reasoning_effort: "low" }), late]);
     if (out.usage) used = out.usage.prompt_tokens * NEURONS.input + out.usage.completion_tokens * NEURONS.output;
     const m = out.choices?.[0]?.message;
     const names = new Set((body.tools || []).map((t) => t.function.name));
@@ -78,7 +79,7 @@ export default {
     const known = (body.tools || []).some((t) => /^website_(plan_carry|read_trail|draft_sighting|read_water_notice)$/.test(t.function?.name));
     if (gate.model && known && ORIGINS.includes(origin)) {
       const m = await byModel(env, body, meter);
-      if (m) return reply(m, body, origin, "glm-4.7-flash (Cloudflare Workers AI)");
+      if (m) return reply(m, body, origin, "gpt-oss-20b (Cloudflare Workers AI)");
     } else if (gate.model) await meter.settle(0);
     return reply(answerByRules(body), body, origin, "fixed-rules (no model)");
   },

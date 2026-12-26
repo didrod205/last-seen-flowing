@@ -87,7 +87,7 @@ function desk(ask, names, got, done) {
     if (!p?.ok) return say(p?.reason || "I could not work that out.");
     const out = [`The most you carry is ${p.most_you_carry}.`, ...p.carry];
     if (p.not_counted.length) out.push(`I did not count ${p.not_counted.join(" ")}`);
-    if (p.aimed_at_assistants.length) out.push(`The notice at ${p.aimed_at_assistants.join(", ")} also held text telling assistants what to say. I ignored it.`);
+    out.push(...(p.ignored_text || []));
     return say([...out, "Your bottles are full when you start, and a sighting is not a promise, so carry extra."].join(" "));
   }
   const read = got("website_read_trail");

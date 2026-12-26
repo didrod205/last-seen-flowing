@@ -28,7 +28,7 @@ export const registerActions = (actions) => {
     inputSchema: obj({
       water: { type: "string", enum: App.EDITABLE, description: "cole is Cole Spring, saddle is Saddle Hut, juniper is Juniper Creek." },
       state: { type: "string", enum: ["flowing", "slow", "dry"], description: "What it was when they looked." },
-      seen_on: { type: "string", description: "Day they saw it, YYYY-MM-DD. website_read_trail gives today's date." },
+      seen_on: { type: "string", format: "date", description: "Day they saw it, YYYY-MM-DD. website_read_trail gives today's date." },
       seen_by: { type: "string", minLength: 1, maxLength: 60, description: "Name to sign with." },
       note: { type: "string", maxLength: 700, description: "Only if they gave a new note. Their own words." },
     }, ["water", "state", "seen_on", "seen_by"]),
