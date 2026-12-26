@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "walnut_spring",
+      "front_man": "water_keeper",
+      "aliases": [
+        "walnut_spring",
+        "water_keeper"
+      ],
+      "url": "walnut_spring"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
