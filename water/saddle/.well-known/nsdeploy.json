@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "saddle_hut",
+      "front_man": "water_keeper",
+      "aliases": [
+        "saddle_hut",
+        "water_keeper"
+      ],
+      "url": "saddle_hut"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

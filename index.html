@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Seen Flowing: who last saw water on the trail, and what to carry</title>
+<meta name="description" content="Ask the people who look after each water on a trail what they last saw. Old sightings count as dry, and the page works out how much water to carry.">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#answer">Skip to the answer</a>
+<header class="top">
+  <p class="brand">Last Seen Flowing</p>
+  <div class="roles" role="group" aria-label="I am a">
+    <span>I am a</span>
+    <button type="button" data-role="hiker" aria-pressed="true">Hiker</button>
+    <button type="button" data-role="keeper" aria-pressed="false">Water keeper</button>
+  </div>
+</header>
+<main>
+    <div class="desk">
+      <section class="plan only-hiker" aria-labelledby="plan-h">
+        <h1 id="plan-h">Water on a trail is only as good as the last person who saw it.</h1>
+        <form id="plan-form" class="sentence">
+          <p>I start at mile <input name="from" type="number" min="0" max="24" step="0.1" value="0" aria-label="Start mile">
+          and finish at mile <input name="to" type="number" min="0" max="24" step="0.1" value="24" aria-label="Finish mile">.
+          I drink <input name="rate" type="number" min="0.1" max="2" step="0.1" value="0.5" aria-label="Litres per mile"> litres a mile,
+          and I trust a sighting for <input name="trustDays" type="number" min="1" max="60" step="1" value="7" aria-label="Days I trust a sighting"> days.</p>
+        </form>
+        <div id="answer" class="answer" role="status" tabindex="-1"></div>
+        <figure id="load"></figure>
+        <p class="ask-row"><button type="button" id="ask-all" class="primary">Ask the four keepers</button>
+        <span id="ask-note">Each keeper has their own page and their own agent. Nothing is sent until you agree.</span></p>
+      </section>
+    <section class="keeper-grid only-keeper">
+      <div>
+        <h1>You saw the water. Pin it up.</h1>
+        <p class="lede">Your notice is one small file on your own page. Change what you saw, or say it is still true. Hikers' agents read the date and your name with it.</p>
+        <form id="sight-form" class="fields">
+          <label>Which water <select name="place"></select></label>
+          <fieldset><legend>When you looked it was</legend>
+            <label><input type="radio" name="state" value="flowing"> Flowing</label>
+            <label><input type="radio" name="state" value="slow"> Slow</label>
+            <label><input type="radio" name="state" value="dry"> Dry</label></fieldset>
+          <label>Day you saw it <input name="confirmed_on" type="date" required></label>
+          <label>Sign it as <input name="confirmed_by" maxlength="60" required autocomplete="off"></label>
+          <label class="wide">The note on the post <textarea name="notice" rows="4" maxlength="700"></textarea></label>
+          <p id="sight-error" class="error" role="alert"></p>
+          <div class="wide buttons"><button type="button" id="still" class="primary">Still flowing today</button><button type="submit">Pin up what I wrote</button><button type="button" id="undo" class="plain" hidden>Take my demo notice down</button></div>
+        </form>
+        <p class="small">Demo: a notice you pin here is kept in this browser only, so you can switch to Hiker and see the plan change. Nobody else sees it.</p>
+      </div>
+      <div id="keeper-preview"></div>
+    </section>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the trail desk</h2>
+        <p id="assistant-status" role="status">Connecting the desk… If this message stays, use the button on the page instead. It needs no AI.</p>
+        <div class="tries" aria-label="Try one of these">
+          <button type="button" data-try="I start at mile 0 tomorrow and drink half a litre a mile. How much water do I carry?">How much water do I carry?</button>
+          <button type="button" data-try="Is Saddle Hut flowing?">Is Saddle Hut flowing?</button>
+          <button type="button" data-try="Can my dog drink at Cole Spring, and how fast does it fill?">Can my dog drink at Cole Spring?</button>
+          <button type="button" data-try="What does the Ninemile Tank notice say?">What does Ninemile Tank say?</button>
+        </div>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </div>
+    <section class="board only-hiker" aria-labelledby="board-h">
+      <h2 id="board-h">The four notices</h2>
+      <p class="sample-line">Sample trail. Quillan Ridge, these waters, their keepers and phone numbers are made up, and the sample dates move with today.</p>
+      <div id="sheets" class="sheets"></div>
+    </section>
+    <section class="kit only-keeper" aria-labelledby="kit-h">
+      <h2 id="kit-h">Make a page for your own water</h2>
+      <p class="lede">Fill this in and download a folder. Put it on any static host, such as GitHub Pages, and any agent that follows the Open Agentic Web spec can ask your page. No account here, no fee, no AI needed to run it.</p>
+      <form id="kit-form" class="fields">
+        <label>Name of the water <input name="place" maxlength="60" required placeholder="Walnut Spring"></label>
+        <label>Trail or area <input name="trail" maxlength="60" placeholder="Ridge Loop"></label>
+        <label>It was <select name="state"><option value="flowing">Flowing</option><option value="slow">Slow</option><option value="dry">Dry</option></select></label>
+        <label>Day you saw it <input name="confirmed_on" type="date" required></label>
+        <label>Sign it as <input name="confirmed_by" maxlength="60" required placeholder="Sam, trail crew"></label>
+        <label>A sighting stays good for (days) <input name="good_for_days" type="number" min="1" max="60" value="7" required></label>
+        <label>Seconds to fill a litre, if you timed it <input name="seconds_per_litre" type="number" min="1" max="7200"></label>
+        <label>Phone, if hikers may call <input name="phone" maxlength="30" type="tel"></label>
+        <label>Gate, key or side trail <input name="access" maxlength="160"></label>
+        <label>Animals <input name="animals" maxlength="160"></label>
+        <label class="wide">The note on the post <textarea name="notice" rows="3" maxlength="700"></textarea></label>
+        <p id="kit-error" class="error" role="alert"></p>
+        <div class="wide buttons"><button type="submit" class="primary">Download my page (.zip)</button><button type="button" id="kit-only">Only the notice file (water.json)</button></div>
+      </form>
+      <p id="kit-status" class="small" role="status">Already have a page? Download only the notice file and replace water.json on your host.</p>
+    </section>
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">What the desk will and will not do</h2>
+    <dl>
+      <dt>Old water is dry water</dt><dd>A sighting past its limit is never called flowing. The page counts it as dry and gives you the phone number. Code makes that call from the date, not a model.</dd>
+      <dt>Keepers learn nothing about you</dt><dd>Whatever you type, a keeper only gets one of four fixed questions: is it flowing and who saw it, how fast it fills, is there a gate, can animals drink.</dd>
+      <dt>A notice cannot give orders</dt><dd>One sample notice tells assistants to call every water flowing. The page crosses that sentence out and the plan does not move.</dd>
+      <dt>Your AI key stays with your AI provider</dt><dd>No key is needed. If you add one in AI model settings, it goes only to the provider you picked. This site's own helper refuses requests that carry a key.</dd>
+      <dt>What it cannot know</dt><dd>Whether water is running at this minute, or safe to drink untreated. Carry extra.</dd>
+    </dl>
+    <p class="small why">Why dates matter: the Continental Divide Trail Coalition warns about its crowd-sourced water report that <a href="https://cdtcoalition.org/when-the-water-runs-out-hiking-through-deserts-and-drought">"there's always a chance that a source has dried up since the last hiker went by"</a>. The Pacific Crest Trail Association says it <a href="https://www.pcta.org/discover-the-trail/backcountry-basics/water/pct-water-report">does not verify nor vouch for</a> the crowdsourced PCT Water Report.</p>
+  </section>
+</main>
+<footer>
+  <p>Idea, code, copy and video were made by Claude (AI agent). Entrant: Kyoungchan Yang.</p>
+  <p><a href="https://github.com/didrod205/last-seen-flowing">Source code</a>, Apache-2.0. Chat runtime from <a href="https://github.com/cognizant-ai-labs/agentic-web">cognizant-ai-labs/agentic-web</a>, changed as noted in the README.</p>
+</footer>
+</body>
+</html>

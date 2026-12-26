@@ -1,0 +1,107 @@
+{
+  "brand": "Last Seen Flowing trail desk",
+  "networks": [
+    {
+      "name": "trail_desk",
+      "front_man": "trail_desk_agent",
+      "hocon": "./trail_desk.network.json",
+      "description": "Ask the people who look after each water on the trail, and find out what to carry.",
+      "tags": [
+        "agentified-website",
+        "water",
+        "trail"
+      ],
+      "sample_queries": [
+        "I start at mile 0 tomorrow and drink half a litre a mile. How much water do I carry?",
+        "Is Saddle Hut flowing?",
+        "Can my dog drink at Cole Spring, and how fast does it fill?",
+        "I was at Saddle Hut today and it was flowing. I'm Priya. Pin that up.",
+        "Is Juniper Creek safe to drink untreated?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://last-seen-flowing.gdode2080.workers.dev/v1",
+    "mock": false,
+    "publisher_funded": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://didrod205.github.io",
+    "https://ninemile-tank.gdode2080.workers.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the water keepers in allowed_peers, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "trail_desk",
+    "front_man": "trail_desk_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b5d8a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "trail_desk",
+        "front_man": "trail_desk_agent",
+        "aliases": [
+          "trail_desk",
+          "trail_desk_agent"
+        ],
+        "url": "trail_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_trail",
+      "plan_carry",
+      "draft_sighting",
+      "publish_sighting"
+    ]
+  },
+  "partner_sites": [
+    {
+      "name": "Cole Spring",
+      "network_url": "https://didrod205.github.io/last-seen-flowing/water/cole/cole_spring",
+      "what_it_does": "Sample water notice for Cole Spring, kept by its own volunteers."
+    },
+    {
+      "name": "Ninemile Tank",
+      "network_url": "https://ninemile-tank.gdode2080.workers.dev/ninemile_tank",
+      "what_it_does": "Sample water notice for Ninemile Tank, kept by its own volunteers."
+    },
+    {
+      "name": "Saddle Hut",
+      "network_url": "https://didrod205.github.io/last-seen-flowing/water/saddle/saddle_hut",
+      "what_it_does": "Sample water notice for Saddle Hut, kept by its own volunteers."
+    },
+    {
+      "name": "Juniper Creek",
+      "network_url": "https://didrod205.github.io/last-seen-flowing/water/juniper/juniper_creek",
+      "what_it_does": "Sample water notice for Juniper Creek, kept by its own volunteers."
+    }
+  ]
+}

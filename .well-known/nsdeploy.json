@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "trail_desk",
+      "front_man": "trail_desk_agent",
+      "aliases": [
+        "trail_desk",
+        "trail_desk_agent"
+      ],
+      "url": "trail_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

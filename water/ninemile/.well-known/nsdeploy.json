@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ninemile_tank",
+      "front_man": "water_keeper",
+      "aliases": [
+        "ninemile_tank",
+        "water_keeper"
+      ],
+      "url": "ninemile_tank"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

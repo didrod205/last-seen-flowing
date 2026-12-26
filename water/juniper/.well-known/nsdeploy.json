@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "juniper_creek",
+      "front_man": "water_keeper",
+      "aliases": [
+        "juniper_creek",
+        "water_keeper"
+      ],
+      "url": "juniper_creek"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

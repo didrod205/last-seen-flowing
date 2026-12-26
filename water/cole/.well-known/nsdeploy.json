@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "cole_spring",
+      "front_man": "water_keeper",
+      "aliases": [
+        "cole_spring",
+        "water_keeper"
+      ],
+      "url": "cole_spring"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
