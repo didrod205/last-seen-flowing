@@ -61,7 +61,11 @@ export class Kit {
       try {
         const base = new URL("keeper-template/", document.baseURI);
         const list = await (await fetch(new URL("files.json", base))).json();
-        const read = async (p) => { const r = await fetch(new URL(p, base)); if (!r.ok) throw new Error(`${p} answered ${r.status}`); return new Uint8Array(await r.arrayBuffer()); };
+        const load = async (p) => { const r = await fetch(new URL(p, base)); if (!r.ok) throw new Error(`${p} answered ${r.status}`); return new Uint8Array(await r.arrayBuffer()); };
+        const paths = Array.isArray(list) ? list : list.files;
+        const ready = new Map(paths.map((p) => [p, load(p)]));
+        await Promise.all(ready.values());
+        const read = (p) => ready.get(p) || load(p);
         const files = await Kit.files(n, read, list), net = Kit.networkName(n.place);
         const blob = await zip(Object.fromEntries(Object.entries(files).map(([p, b]) => [`${net}/${p}`, b])));
         Kit.save(blob, `${net}.zip`);
