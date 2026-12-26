@@ -197,7 +197,7 @@ export class App {
       g.append(el("text", { x: cx, y: y(0) + 45 , "text-anchor": cx > W - 50 ? "end" : "middle" }, name));
       svg.append(g);
     });
-    svg.append(el("text", { x: L, y: 12, class: "axis" }, "Litres on your back"), el("text", { x: W - R, y: H - 2, class: "axis", "text-anchor": "end" }, `mile ${p.to}`), el("text", { x: L, y: H - 2, class: "axis" }, `mile ${p.from}`));
+    svg.append(el("text", { x: W - R, y: 12, class: "axis", "text-anchor": "end" }, "Litres on your back, mile by mile"), el("text", { x: W - R, y: H - 2, class: "axis", "text-anchor": "end" }, `mile ${p.to}`), el("text", { x: L, y: H - 2, class: "axis" }, `mile ${p.from}`));
     $("#load").replaceChildren(svg);
   }
 

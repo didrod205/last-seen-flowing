@@ -1,0 +1,30 @@
+name: Challenge conformance check
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: Pages to check, separated by spaces
+        default: https://didrod205.github.io/last-seen-flowing/ https://didrod205.github.io/last-seen-flowing/water/cole/ https://didrod205.github.io/last-seen-flowing/water/saddle/ https://didrod205.github.io/last-seen-flowing/water/juniper/ https://ninemile-tank.gdode2080.workers.dev/
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: cognizant-ai-labs/agentic-web, path: agentic-web }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Run the official script on each page
+        env: { URLS: "${{ inputs.urls }}" }
+        run: |
+          mkdir out
+          git -C agentic-web log -1 --format='agentic-web %H %cd' | tee out/version.txt
+          for u in $URLS; do
+            n=$(echo "$u" | sed -E 's#https?://##; s#[^A-Za-z0-9]+#_#g; s#_+$##')
+            node agentic-web/conformance/check_site.mjs "$u" > "out/conformance_$n.txt" 2>&1 || true
+            tail -4 "out/conformance_$n.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: conformance, path: out }
