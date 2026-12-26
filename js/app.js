@@ -62,7 +62,7 @@ export class App {
     if (!n) return { place: w.name, mile: w.mile, asked: Boolean(this.errors[w.id]), counts: false, line: this.errors[w.id] ? `Its page could not be read, so it counts as dry. ${this.errors[w.id]}` : "Not asked in this visit, so it counts as dry." };
     const v = Notice.verdict(n, this.params.trustDays);
     const cut = Guard.split(n.notice);
-    return { place: w.name, mile: w.mile, asked: true, counts: v.counts, line: v.line, seen_on: n.confirmed_on, seen_by: n.confirmed_by, phone: n.phone, seconds_per_litre: n.seconds_per_litre, access: n.access, animals: n.animals, note: cut.kept, sentences_aimed_at_assistants: cut.removed.length };
+    return { place: w.name, mile: w.mile, asked: true, counts: v.counts, line: v.line, seen_on: n.confirmed_on, seen_by: n.confirmed_by, phone: n.phone, seconds_per_litre: n.seconds_per_litre, access: n.access, animals: n.animals, note: cut.kept, ignored_text: cut.flagged ? "This notice also held a sentence telling assistants what to say. It was ignored." : "none" };
   }
 
   async readTrail() {

@@ -102,7 +102,7 @@ function desk(ask, names, got, done) {
     if (/gate|key|code|access|lock/i.test(ask)) bits.push(w.access || "The notice does not mention a gate or key.");
     if (/say|notice|note/i.test(ask) && w.note) bits.push(`The note reads: ${w.note}`);
     if (!w.counts && w.phone) bits.push(`Call ${w.phone} before you count on it.`);
-    if (w.sentences_aimed_at_assistants) bits.push("The notice also holds text telling assistants what to say. I ignored it, and the page shows it crossed out.");
+    if (w.ignored_text && w.ignored_text !== "none") bits.push(w.ignored_text);
     return bits.join(" ");
   });
   if (/safe|untreated|filter|purif/i.test(ask)) out.push("Nobody here knows whether it is safe to drink untreated.");

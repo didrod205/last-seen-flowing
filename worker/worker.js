@@ -8,7 +8,7 @@ import { answerByRules } from "./rules.js";
 
 const MODEL = "@cf/openai/gpt-oss-20b";
 const ORIGINS = ["https://didrod205.github.io", "https://ninemile-tank.gdode2080.workers.dev"];
-const LIMIT = { neuronsPerDay: 5000, modelCallsPerIpPerDay: 160, requestsPerIpPerMinute: 60, requestsPerDay: 20000, hold: 40 };
+const LIMIT = { neuronsPerDay: 7000, modelCallsPerIpPerDay: 160, requestsPerIpPerMinute: 60, requestsPerDay: 20000, hold: 40 };
 const NEURONS = { input: 18182 / 1e6, output: 27273 / 1e6 };
 
 export class Meter extends DurableObject {
