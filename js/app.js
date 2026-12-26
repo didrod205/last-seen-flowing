@@ -81,9 +81,15 @@ export class App {
     if (bad) return { ok: false, reason: bad };
     this.params = next; this.fillForm(); this.render();
     const p = this.plan();
+    const skipped = p.stops.filter((st) => !st.counts);
+    // The words that matter are written here, not by a model.
+    const tell = [`Carry ${p.heaviest.litres} L out of ${p.heaviest.from}. That is your heaviest load.`,
+      ...p.legs.map((l) => `Fill up to ${l.litres} L at ${l.from} (mile ${l.mile}): ${l.miles} miles to ${l.to}.`),
+      ...skipped.map((st) => `Not counted: ${st.name}. ${st.line}${st.phone && st.code === "old" ? ` Call ${st.phone}.` : ""}`),
+      "A sighting is not a promise, so carry extra."].join("\n");
     return {
-      ok: true, start_mile: p.from, end_mile: p.to, litres_per_mile: p.rate, day_limit: p.trustDays,
-      carry: p.legs.map((l) => `Leave ${l.from} (mile ${l.mile}) with ${l.litres} L for ${l.miles} miles to ${l.to}.`),
+      ok: true, tell_the_hiker: tell, start_mile: p.from, end_mile: p.to, litres_per_mile: p.rate, day_limit: p.trustDays,
+      carry: p.legs.map((l) => `Fill up to ${l.litres} L at ${l.from} (mile ${l.mile}): ${l.miles} miles to ${l.to}.`),
       most_you_carry: `${p.heaviest.litres} L, leaving ${p.heaviest.from}`,
       counted: p.stops.filter((s) => s.counts).map((s) => `${s.name}: ${s.line}`),
       not_counted: p.stops.filter((s) => !s.counts).map((s) => `${s.name}: ${s.line}${s.phone && s.code === "old" ? ` Call ${s.phone}.` : ""}`),
