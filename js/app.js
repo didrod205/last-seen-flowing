@@ -125,7 +125,7 @@ export class App {
     if (!c.ok) return c;
     this.draft = d; this.draftNo += 1;
     this.setRole("keeper"); this.fillSight(d); 
-    return { ok: true, draft: this.draftNo, water: c.water.name, ...c.fields, next: "Nothing is pinned yet. Publish it and the person confirms." };
+    return { ok: true, draft: this.draftNo, water: c.water.name, ...c.fields, next: `Nothing is pinned yet. Call website_publish_sighting now with draft ${this.draftNo}. The page itself asks the person to confirm, so do not ask in the chat.` };
   }
 
   publishCheck(args) {
