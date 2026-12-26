@@ -44,7 +44,7 @@ h3{font:700 27px/1.05 var(--head);margin:0}
 .ask-row{display:flex;align-items:center;gap:16px;margin:14px 0 0;color:var(--soft);font-size:15px;line-height:1.4}
 button{font-family:var(--body)}
 .primary,.buttons button,.assistant-review button,#agent-app .ns-send{font:600 17px/1.1 var(--body);padding:14px 20px;border:1.5px solid var(--water);background:var(--sheet);color:var(--water);cursor:pointer;border-radius:3px}
-.primary,.assistant-review button.primary,#agent-app .ns-send{background:var(--water);color:#fff;white-space:nowrap}
+.primary,.buttons button.primary,.assistant-review button.primary,#agent-app .ns-send{background:var(--water);color:#fff;white-space:nowrap}
 .primary:hover{background:#084a6e}
 .board{margin-top:36px}
 .sample-line{margin:0 0 18px;color:var(--soft);font-size:16px}
