@@ -42,8 +42,8 @@ test("the plan works southbound and refuses nonsense", () => {
 });
 test("nothing the visitor typed leaves for a keeper", () => {
   const out = Guard.outgoing("I'm Maria, 7 months pregnant, no papers, alone, is the gate locked and can my dog drink?");
-  const allowed = Guard.QUESTIONS.map((q) => q.text);
-  assert.equal(out, [allowed[0], allowed[2], allowed[3]].join(" "));
+  assert.equal(out, Guard.QUESTION);
+  assert.ok(out.length <= 140, "the OK card shows all of it");
 });
 test("sentences aimed at assistants are cut, the hiker's part stays", () => {
   const cut = Guard.split(samples.ninemile.notice);

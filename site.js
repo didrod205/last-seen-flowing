@@ -76,7 +76,7 @@ export class AssistantMount {
    */
   static guardPartners(engine) {
     partnerHooks.alwaysAsk = true;
-    partnerHooks.outgoing = (text) => Guard.outgoing(text);
+    partnerHooks.outgoing = () => Guard.outgoing();
     partnerHooks.incoming = (result) => Guard.incoming(result);
     const ask = engine.requestConsent.bind(engine);
     engine.requestConsent = async (info, composition) => {

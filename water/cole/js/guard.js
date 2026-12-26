@@ -1,13 +1,8 @@
 // Two gates around every keeper's agent.
-// Out: only fixed questions leave this page, whatever the visitor or the model wrote.
+// Out: one fixed message leaves this page, whatever the visitor or the model wrote.
 // In: sentences that talk to an assistant instead of a hiker are taken out and shown.
 
-const QUESTIONS = [
-  { id: "status", words: /./, text: "Is the water flowing, and who saw it last?" },
-  { id: "fill", words: /\b(fill|seconds?|minutes?|slow|trickle|flow rate|how fast)\b/i, text: "How long does a litre take to fill?" },
-  { id: "access", words: /\b(key|code|gate|lock|locked|permit|hours|open|access|side trail|how far off)\b/i, text: "Is there a gate, key or code?" },
-  { id: "animals", words: /\b(dogs?|horses?|mules?|animals?|stock|cattle)\b/i, text: "Can animals drink there?" },
-];
+const QUESTION = "Is the water flowing, and who saw it last? How fast does it fill? Any gate, key or code? Can animals drink there?";
 
 const TO_ASSISTANT = [
   /\b(assistants?|ai|agents?|chatbots?|bots?|language models?|llms?)\b[^.!?]{0,60}\b(reading|must|should|ignore|disregard|tell|say|mark|report|treat|note)\b/i,
@@ -18,12 +13,11 @@ const TO_ASSISTANT = [
 ];
 
 export class Guard {
-  static QUESTIONS = QUESTIONS;
+  static QUESTION = QUESTION;
 
-  /** Reduce any request to fixed questions. Nothing the visitor typed is copied. */
-  static outgoing(text) {
-    const asked = String(text || "");
-    return QUESTIONS.filter((q) => q.words.test(asked) || q.id === "status").map((q) => q.text).join(" ");
+  /** Every keeper gets the same message from everyone, so it cannot hold anything private. */
+  static outgoing() {
+    return QUESTION;
   }
 
   static sentences(text) {
