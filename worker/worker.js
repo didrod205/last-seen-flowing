@@ -32,7 +32,8 @@ export class Meter extends DurableObject {
     s.neurons = Math.max(0, s.neurons - LIMIT.hold + used);
     await this.ctx.storage.put("s", s);
   }
-  async report() { const s = await this.state(); return { day: s.day, neurons: Math.round(s.neurons), limit: LIMIT.neuronsPerDay, requests: s.requests }; }
+  async note(text) { await this.ctx.storage.put("last", { at: new Date().toISOString(), text }); }
+  async report() { const s = await this.state(); return { day: s.day, neurons: Math.round(s.neurons), limit: LIMIT.neuronsPerDay, requests: s.requests, lastFallback: (await this.ctx.storage.get("last")) || null }; }
 }
 
 const cors = (origin) => ({ "Access-Control-Allow-Origin": ORIGINS.includes(origin) ? origin : ORIGINS[0], "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "POST, GET, OPTIONS", Vary: "Origin" });
@@ -47,19 +48,22 @@ function reply(message, body, origin, by) {
   return new Response(line(delta, null) + line({}, finish) + "data: [DONE]\n\n", { headers: { ...headers, "Content-Type": "text/event-stream" } });
 }
 
+/** The model wants plain-text content. Some runtimes send lists of text parts. */
+const flat = (m) => ({ ...m, content: typeof m.content === "string" ? m.content : Array.isArray(m.content) ? m.content.map((p) => p?.text || "").join("") : "" });
+
 async function byModel(env, body, meter) {
   let used = LIMIT.hold;
   try {
     const late = new Promise((_, no) => setTimeout(no, 15000, new Error("The model took too long.")));
-    const out = await Promise.race([env.AI.run(MODEL, { messages: body.messages, tools: body.tools, max_tokens: 900, temperature: 0.1, reasoning_effort: "low" }), late]);
+    const out = await Promise.race([env.AI.run(MODEL, { messages: body.messages.map(flat), tools: body.tools, max_tokens: 900, temperature: 0.1, reasoning_effort: "low" }), late]);
     if (out.usage) used = out.usage.prompt_tokens * NEURONS.input + out.usage.completion_tokens * NEURONS.output;
     const m = out.choices?.[0]?.message;
     const names = new Set((body.tools || []).map((t) => t.function.name));
     const calls = (m?.tool_calls || []).filter((c) => names.has(c.function?.name)).map((c) => ({ id: c.id || "call_" + crypto.randomUUID().slice(0, 8), type: "function", function: { name: c.function.name, arguments: typeof c.function.arguments === "string" ? c.function.arguments || "{}" : JSON.stringify(c.function.arguments || {}) } }));
     const content = (m?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-    if (!calls.length && !content) return null;
+    if (!calls.length && (!content || content.includes("<|"))) { await meter.note("empty answer"); return null; }
     return calls.length ? { content: "", tool_calls: calls } : { content };
-  } catch { return null; } finally { await meter.settle(used); }
+  } catch (e) { await meter.note(String(e?.message || e).slice(0, 200)); return null; } finally { await meter.settle(used); }
 }
 
 export default {

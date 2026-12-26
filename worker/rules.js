@@ -79,7 +79,7 @@ function desk(ask, names, got, done) {
   if (!carry && !named.length && /\b(weather|rain|snow|bear|food|camp|permit)\b/i.test(ask)) return say("I do not know that. I only know what the water keepers saw, and when.");
   const list = carry || !named.length ? WATERS : named;
   const left = list.map(([id]) => tool(id)).filter((n) => n && !got(n));
-  if (left.length && !done.length) return calls(...left.map((n) => call(n, { request: ask })));
+  if (left.length && !got("website_plan_carry")) return calls(...left.map((n) => call(n, { request: ask })));
   if (carry) {
     const plan = got("website_plan_carry");
     if (!plan) return calls(call("website_plan_carry", numbers(ask)));
