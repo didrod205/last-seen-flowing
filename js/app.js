@@ -26,11 +26,11 @@ export class App {
   path(w) { return new URL("water.json", this.folder(w)).pathname; }
 
   // ---- asking keepers ----
-  /** Read one keeper's notice. Call only after the visitor agreed. */
   /** Keepers the visitor chose not to contact. Their water counts as dry. */
   declined = new Set();
   sentBack = false;
 
+  /** Read one keeper's notice. Call only after the visitor agreed. */
   allow(id) {
     this.declined.delete(id);
     const w = this.water(id);

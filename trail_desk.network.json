@@ -12,7 +12,7 @@
   "llm_config": {
     "model_name": "alibaba/qwen3.8-flash"
   },
-  "max_steps": 8,
+  "max_steps": 14,
   "link_labels": {
     "https://didrod205.github.io/last-seen-flowing/water/cole/cole_spring": "Cole Spring",
     "https://ninemile-tank.gdode2080.workers.dev/ninemile_tank": "Ninemile Tank",
