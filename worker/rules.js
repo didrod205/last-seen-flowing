@@ -65,6 +65,7 @@ function numbers(ask) {
   const start = half.match(/(?:start|from|at)\D{0,14}mile\s*(\d*\.?\d+)/i), end = half.match(/(?:finish|end|to|until)\D{0,10}mile\s*(\d*\.?\d+)/i);
   if (span) { a.start_mile = +span[1]; a.end_mile = +span[2]; } else { if (start) a.start_mile = +start[1]; if (end) a.end_mile = +end[1]; }
   const days = half.match(/(?:trust|within|last|newer than|limit)\D{0,24}(\d+)\s*days?/i); if (days) a.trust_days = +days[1];
+  const spare = half.match(/(\d*\.?\d+)\s*(?:l|litres?|liters?)\s*(?:of\s*)?(?:water\s*)?(?:spare|extra|in reserve|left over)/i); if (spare) a.spare_litres = +spare[1];
   return a;
 }
 
@@ -85,10 +86,7 @@ function desk(ask, names, got, done) {
     if (!plan) return calls(call("website_plan_carry", numbers(ask)));
     const p = value(plan.raw);
     if (!p?.ok) return say(p?.reason || "I could not work that out.");
-    const out = [`The most you carry is ${p.most_you_carry}.`, ...p.carry];
-    if (p.not_counted.length) out.push(`I did not count ${p.not_counted.join(" ")}`);
-    out.push(...(p.ignored_text || []));
-    return say([...out, "Your bottles are full when you start, and a sighting is not a promise, so carry extra."].join(" "));
+    return say([p.tell_the_hiker, ...(p.ignored_text || [])].join("\n"));
   }
   const read = got("website_read_trail");
   if (!read) return calls(call("website_read_trail"));
@@ -97,7 +95,7 @@ function desk(ask, names, got, done) {
     const w = waters.find((x) => x.place === name); if (!w) return "";
     if (!w.asked) return `${name} was not asked, so I count it as dry.`;
     const bits = [`${name}: ${w.line}`];
-    if (/fill|fast|slow|second/i.test(ask)) bits.push(w.seconds_per_litre ? `A litre takes about ${w.seconds_per_litre} seconds.` : "Nobody has timed the fill.");
+    if (/fill|fast|slow|second/i.test(ask)) bits.push(Number(w.seconds_per_litre) ? `A litre takes about ${w.seconds_per_litre} seconds.` : "Nobody has timed the fill.");
     if (/dog|horse|animal/i.test(ask)) bits.push(w.animals || "The notice does not mention animals.");
     if (/gate|key|code|access|lock/i.test(ask)) bits.push(w.access || "The notice does not mention a gate or key.");
     if (/say|notice|note/i.test(ask) && w.note) bits.push(`The note reads: ${w.note}`);

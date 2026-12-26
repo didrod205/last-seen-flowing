@@ -13,7 +13,7 @@ export class App {
   static EDITABLE = Trail.WATERS.filter((w) => !/^https/.test(w.folder)).map((w) => w.id);
 
   constructor() {
-    this.params = { from: 0, to: Trail.LENGTH, rate: 0.5, trustDays: 7 };
+    this.params = { from: 0, to: Trail.LENGTH, rate: 0.5, trustDays: 7, spare: 1 };
     this.sightings = {};
     this.errors = {};
     this.loading = new Map();
@@ -67,12 +67,12 @@ export class App {
     if (!n) return { place: w.name, mile: w.mile, asked: Boolean(this.errors[w.id]), counts: false, line: this.errors[w.id] ? `Its page could not be read, so it counts as dry. ${this.errors[w.id]}` : "Not asked in this visit, so it counts as dry." };
     const v = Notice.verdict(n, this.params.trustDays);
     const cut = Guard.split(n.notice);
-    return { place: w.name, mile: w.mile, asked: true, counts: v.counts, line: v.line, seen_on: n.confirmed_on, seen_by: n.confirmed_by, phone: n.phone, seconds_per_litre: n.seconds_per_litre, access: n.access, animals: n.animals, note: cut.kept, ignored_text: cut.flagged ? "This notice also held a sentence telling assistants what to say. It was ignored." : "none" };
+    return { place: w.name, mile: w.mile, asked: true, counts: v.counts, line: v.line, seen_on: n.confirmed_on, seen_by: n.confirmed_by, phone: n.phone, slow: v.counts && v.code === "slow", seconds_per_litre: n.seconds_per_litre ?? "nobody has timed it", access: n.access, animals: n.animals, note: cut.kept, ignored_text: cut.flagged ? "This notice also held a sentence telling assistants what to say. It was ignored." : "none" };
   }
 
   async readTrail() {
     await this.settled();
-    return { trail: Trail.NAME, sample: true, miles: Trail.LENGTH, day_limit: this.params.trustDays, today: Notice.today(), waters: Trail.WATERS.map((w) => this.describe(w)), cannot_know: ["whether water runs right now", "whether it is safe to drink untreated", "weather"] };
+    return { trail: Trail.NAME, sample: true, miles: Trail.LENGTH, day_limit: this.params.trustDays, spare_litres: this.params.spare, today: Notice.today(), waters: Trail.WATERS.map((w) => this.describe(w)), cannot_know: ["whether water runs right now", "whether it is safe to drink untreated", "weather"] };
   }
 
   async planCarry(args = {}) {
@@ -82,28 +82,31 @@ export class App {
     if (args.end_mile !== undefined) next.to = args.end_mile;
     if (args.litres_per_mile !== undefined) next.rate = args.litres_per_mile;
     if (args.trust_days !== undefined) next.trustDays = Math.min(args.trust_days, this.params.trustDays); // an agent may tighten the limit, never stretch it
+    if (args.spare_litres !== undefined) next.spare = Math.max(args.spare_litres, this.params.spare); // an agent may keep more spare, never less
     const bad = Trail.problem(next);
     if (bad) return { ok: false, reason: bad };
     // A plan with an unasked keeper would be too heavy. Send the agent back once to ask.
-    const missed = Trail.WATERS.filter((w) => w.mile > next.from && w.mile < next.to && !this.sightings[w.id] && !this.errors[w.id] && !this.declined.has(w.id));
+    const missed = Trail.WATERS.filter((w) => w.mile > Math.min(next.from, next.to) && w.mile < Math.max(next.from, next.to) && !this.sightings[w.id] && !this.errors[w.id] && !this.declined.has(w.id));
     if (missed.length && !this.sentBack) { this.sentBack = true; return { ok: false, reason: `Not asked yet: ${missed.map((w) => w.name).join(", ")}. Ask ${missed.length > 1 ? "these keepers" : "this keeper"} now, then call this again.` }; }
     this.sentBack = false;
     this.params = next; this.fillForm(); this.render();
     const p = this.plan();
     const skipped = p.stops.filter((st) => !st.counts);
     // The words that matter are written here, not by a model.
-    const tell = [`Carry ${p.heaviest.litres} L out of ${p.heaviest.from}. That is your heaviest load.`,
+    const tell = [`Carry ${p.heaviest.litres} L out of ${p.heaviest.from}. That is your heaviest load, with ${p.spare} L of it spare.`,
+      ...p.legs.filter((l) => l.slow).map((l) => Trail.slowLine(l)),
+      ...(p.without ? [Trail.withoutLine(p)] : []),
       ...p.legs.map((l) => `Fill up to ${l.litres} L at ${l.from === "Start" ? "the start" : l.from} (mile ${l.mile}): ${l.miles} miles to ${l.to}.`),
       ...skipped.map((st) => `Not counted: ${st.name}. ${st.line}${st.phone && st.code === "old" ? ` Call ${st.phone}.` : ""}`),
-      "A sighting is not a promise, so carry extra."].join("\n");
+      `A sighting is not a promise. Every stop is planned to be reached with ${p.spare} L still in your bottles.`].join("\n");
     return {
-      ok: true, tell_the_hiker: tell, start_mile: p.from, end_mile: p.to, litres_per_mile: p.rate, day_limit: p.trustDays,
+      ok: true, tell_the_hiker: tell, start_mile: p.from, end_mile: p.to, litres_per_mile: p.rate, day_limit: p.trustDays, spare_litres: p.spare,
       carry: p.legs.map((l) => `Fill up to ${l.litres} L at ${l.from === "Start" ? "the start" : l.from} (mile ${l.mile}): ${l.miles} miles to ${l.to}.`),
       most_you_carry: `${p.heaviest.litres} L, leaving ${p.heaviest.from}`,
       counted: p.stops.filter((s) => s.counts).map((s) => `${s.name}: ${s.line}`),
       not_counted: p.stops.filter((s) => !s.counts).map((s) => `${s.name}: ${s.line}${s.phone && s.code === "old" ? ` Call ${s.phone}.` : ""}`),
       ignored_text: Trail.WATERS.filter((w) => this.sightings[w.id] && Guard.split(this.sightings[w.id].notice).flagged).map((w) => `The notice at ${w.name} also held a sentence telling assistants what to say. That sentence was ignored. The dated sighting itself was used.`),
-      assumes: "Your bottles are full when you start. A sighting is not a promise. Carry extra.",
+      assumes: "Your bottles are full when you start. A sighting is not a promise.",
     };
   }
 
@@ -169,7 +172,7 @@ export class App {
     document.body.dataset.role = role;
   }
 
-  fillForm() { const f = $("#plan-form"); for (const k of ["from", "to", "rate", "trustDays"]) f.elements[k].value = this.params[k]; }
+  fillForm() { const f = $("#plan-form"); for (const k of ["from", "to", "rate", "spare", "trustDays"]) f.elements[k].value = this.params[k]; }
 
   render() {
     const p = this.plan();
@@ -180,8 +183,9 @@ export class App {
     big.append(make("b", `Carry ${litres(p.heaviest.litres)}`), ` out of ${p.heaviest.from === "Start" ? "the start" : p.heaviest.from}.`);
     const missing = p.stops.filter((s) => !s.counts);
     box.append(big, make("p", known
-      ? `${p.heaviest.miles} miles to ${p.heaviest.to === "the end" ? "the end" : p.heaviest.to}. ${missing.length ? `Not counted: ${missing.map((s) => s.name).join(", ")}.` : "Every water on the way counts."}`
+      ? `${p.heaviest.miles} miles to ${p.heaviest.to}, and you get there with ${litres(p.spare)} spare. ${missing.length ? `Not counted: ${missing.map((s) => s.name).join(", ")}.` : "Every water on the way counts."}`
       : "That is the whole way, because nobody has been asked yet and unasked water counts as dry."));
+    if (known) for (const line of [...p.legs.filter((l) => l.slow).map((l) => Trail.slowLine(l)), Trail.withoutLine(p)].filter(Boolean)) box.append(make("p", line, "answer-note"));
     this.renderLoad(p);
     this.renderSheets();
     $("#ask-all").textContent = known ? "Ask the four keepers again" : "Ask the four keepers";
@@ -204,6 +208,7 @@ export class App {
       svg.append(el("path", { d: `M${x1} ${y(0)}V${top}L${x2} ${end}V${y(0)}Z`, class: g === p.heaviest ? "wedge heavy" : "wedge" }));
       if (x2 - x1 > 34) svg.append(el("text", { x: x1 + 4, y: top - 7, class: "load-num" }, litres(g.litres)));
     }
+    if (p.spare > 0) for (const cls of ["spare-halo", "spare-line"]) svg.append(el("line", { x1: L, x2: W - R, y1: y(p.spare), y2: y(p.spare), class: cls }));
     p.stops.forEach((s, i) => {
       const cx = x(s.mile), g = el("g", { class: `pin ${s.code}` });
       g.append(el("line", { x1: cx, x2: cx, y1: y(0), y2: y(0) + 12 }), el("path", { d: `M${cx} ${y(0) + 9}c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z` }));
@@ -212,7 +217,7 @@ export class App {
       g.append(el("text", { x: cx, y: y(0) + 45 , "text-anchor": cx > W - 50 ? "end" : "middle" }, name));
       svg.append(g);
     });
-    svg.append(el("text", { x: W - R, y: 12, class: "axis", "text-anchor": "end" }, "Litres on your back, mile by mile"), el("text", { x: W - R, y: H - 2, class: "axis", "text-anchor": "end" }, `mile ${p.to}`), el("text", { x: L, y: H - 2, class: "axis" }, `mile ${p.from}`));
+    svg.append(el("text", { x: W - R, y: 12, class: "axis", "text-anchor": "end" }, p.spare > 0 ? `Litres on your back. Dashed line: ${litres(p.spare)} spare` : "Litres on your back, mile by mile"), el("text", { x: W - R, y: H - 2, class: "axis", "text-anchor": "end" }, `mile ${p.to}`), el("text", { x: L, y: H - 2, class: "axis" }, `mile ${p.from}`));
     $("#load").replaceChildren(svg);
   }
 
@@ -227,7 +232,11 @@ export class App {
     }
     const v = Notice.verdict(n, this.params.trustDays);
     s.dataset.code = v.code;
-    s.append(make("p", v.counts ? "Counts" : v.code === "dry" ? "Dry" : "Too old to count", "tag"), make("p", v.line, "sheet-line"));
+    s.append(make("p", v.code === "slow" ? "Counts, but slow" : v.counts ? "Counts" : v.code === "dry" ? "Dry" : "Too old to count", "tag"), make("p", v.line, "sheet-line"));
+    if (v.code === "slow") {
+      const leg = this.plan().legs?.find((l) => l.from === w.name);
+      s.append(make("p", !n.seconds_per_litre ? "Nobody has timed how long it takes to fill." : leg ? `Filling ${litres(leg.litres)} here takes about ${leg.minutes} minutes, at ${n.seconds_per_litre} seconds a litre.` : `A litre takes about ${n.seconds_per_litre} seconds.`, "sheet-fill"));
+    }
     const cut = Guard.split(n.notice);
     if (cut.kept) s.append(make("p", cut.kept, "sheet-note"));
     for (const r of cut.removed) s.append(make("p", "Written to assistants, not hikers. Not followed:", "aimed-label"), make("p", r, "aimed"));
@@ -268,7 +277,7 @@ export class App {
     for (const b of document.querySelectorAll("[data-role]")) b.onclick = () => { this.setRole(b.dataset.role); scrollTo({ top: 0 }); };
     $("#plan-form").addEventListener("input", () => {
       const f = $("#plan-form").elements;
-      this.params = { from: f.from.valueAsNumber, to: f.to.valueAsNumber, rate: f.rate.valueAsNumber, trustDays: f.trustDays.valueAsNumber };
+      this.params = { from: f.from.valueAsNumber, to: f.to.valueAsNumber, rate: f.rate.valueAsNumber, trustDays: f.trustDays.valueAsNumber, spare: f.spare.valueAsNumber };
       this.render();
     });
     $("#plan-form").addEventListener("submit", (e) => e.preventDefault());

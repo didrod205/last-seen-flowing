@@ -28,11 +28,37 @@ test("future, missing and malformed facts are refused", () => {
   assert.equal(Notice.parse(null, today).ok, false);
 });
 test("the plan: nobody asked, all asked, hut confirmed again", () => {
-  assert.equal(Trail.plan(base, {}, today).heaviest.litres, 12);
+  assert.equal(Trail.plan(base, {}, today).heaviest.litres, 13);
   const p = Trail.plan(base, seen, today);
-  assert.deepEqual([p.heaviest.from, p.heaviest.litres, p.heaviest.miles], ["Ninemile Tank", 7.5, 15]);
+  assert.deepEqual([p.heaviest.from, p.heaviest.litres, p.heaviest.miles], ["Ninemile Tank", 8.5, 15]);
   const q = Trail.plan(base, { ...seen, saddle: { ...seen.saddle, confirmed_on: today } }, today);
-  assert.deepEqual([q.heaviest.from, q.heaviest.litres], ["Saddle Hut", 4.5]);
+  assert.deepEqual([q.heaviest.from, q.heaviest.litres], ["Saddle Hut", 5.5]);
+});
+test("spare water is still in the bottles at the end of every leg", () => {
+  for (const spare of [0, 1, 2.5]) for (const l of Trail.plan({ ...base, spare }, seen, today).legs) assert.ok(l.litres - l.miles * base.rate >= spare - 1e-9, `${spare} ${l.from}`);
+  assert.equal(Trail.plan({ ...base, spare: 0 }, seen, today).heaviest.litres, 7.5);
+  for (const spare of [-1, 11, NaN]) assert.equal(Trail.plan({ ...base, spare }, seen, today).ok, false);
+});
+test("a slow water counts but is marked, and the fill time comes only from a timed notice", () => {
+  const leg = (n) => Trail.plan(base, { ...seen, ninemile: { ...seen.ninemile, ...n } }, today).legs.find((l) => l.from === "Ninemile Tank");
+  assert.deepEqual([leg({}).slow, leg({}).minutes], [true, 26]);
+  assert.equal(leg({ seconds_per_litre: null }).minutes, null);
+  assert.match(Trail.slowLine(leg({ seconds_per_litre: null })), /nobody has timed/);
+  assert.equal(leg({ state: "flowing" }).slow, false);
+});
+test("what it costs if the water behind the heaviest load is dry", () => {
+  const p = Trail.plan(base, seen, today);
+  assert.deepEqual(p.without, { water: "Ninemile Tank", from: "Cole Spring", litres: 11 });
+  assert.equal(p.without.litres, Trail.plan(base, { ...seen, ninemile: null }, today).heaviest.litres);
+  assert.equal(Trail.plan(base, {}, today).without, null);
+});
+test("an agent can add spare water and shorten the day limit, never the other way", async () => {
+  const { App } = await import("../js/app.js");
+  const page = new App(); page.fillForm = page.render = () => {}; page.sightings = { ...seen };
+  await page.planCarry({ spare_litres: 0, trust_days: 30 });
+  assert.deepEqual([page.params.spare, page.params.trustDays], [1, 7]);
+  await page.planCarry({ spare_litres: 2, trust_days: 5 });
+  assert.deepEqual([page.params.spare, page.params.trustDays], [2, 5]);
 });
 test("the plan works southbound and refuses nonsense", () => {
   const p = Trail.plan({ ...base, from: 24, to: 0 }, seen, today);

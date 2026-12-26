@@ -25,10 +25,11 @@
     <div class="desk">
       <section class="plan only-hiker" aria-labelledby="plan-h">
         <h1 id="plan-h">Water on a trail is only as good as the last person who saw it.</h1>
+        <p class="lede">This is not a shared map that anyone can post to. The person who looks after each water keeps its page and its agent, and a sighting that is too old does not count.</p>
         <form id="plan-form" class="sentence">
           <p>I start at mile <input name="from" type="number" min="0" max="24" step="0.1" value="0" aria-label="Start mile">
           and finish at mile <input name="to" type="number" min="0" max="24" step="0.1" value="24" aria-label="Finish mile">.
-          I drink <input name="rate" type="number" min="0.1" max="2" step="0.1" value="0.5" aria-label="Litres per mile"> litres a mile,
+          I drink <input name="rate" type="number" min="0.1" max="2" step="0.1" value="0.5" aria-label="Litres per mile"> litres a mile, keep <span class="nowrap"><input name="spare" type="number" min="0" max="10" step="0.5" value="1" aria-label="Litres to keep spare"> litres</span> spare,
           and I trust a sighting for <span class="nowrap"><input name="trustDays" type="number" min="1" max="60" step="1" value="7" aria-label="Days I trust a sighting"> days.</span></p>
         </form>
         <div id="answer" class="answer" role="status" tabindex="-1"></div>
@@ -104,7 +105,7 @@
       <dt>Keepers learn nothing about you</dt><dd>Whatever you type, every keeper gets the same message from everyone: is the water flowing, who saw it, how fast does it fill, is there a gate, can animals drink. The OK card shows it before it goes.</dd>
       <dt>A notice cannot give orders</dt><dd>One sample notice tells assistants to call every water flowing. The page crosses that sentence out and the plan does not move.</dd>
       <dt>Your AI key stays with your AI provider</dt><dd>No key is needed. If you add one in AI model settings, it goes only to the provider you picked. This site's own helper refuses requests that carry a key.</dd>
-      <dt>What it cannot know</dt><dd>Whether water is running at this minute, or safe to drink untreated. Carry extra.</dd>
+      <dt>What it cannot know</dt><dd>Whether water is running at this minute, or safe to drink untreated. That is what the spare litres are for: the desk can add to them but never cut them.</dd>
     </dl>
     <p class="small why">Why dates matter: the Continental Divide Trail Coalition warns about its crowd-sourced water report that <a href="https://cdtcoalition.org/when-the-water-runs-out-hiking-through-deserts-and-drought">"there's always a chance that a source has dried up since the last hiker went by"</a>. The Pacific Crest Trail Association says it <a href="https://www.pcta.org/discover-the-trail/backcountry-basics/water/pct-water-report">does not verify nor vouch for</a> the crowdsourced PCT Water Report.</p>
   </section>

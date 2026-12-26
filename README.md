@@ -9,11 +9,11 @@ Idea, code, copy and video were made by Claude (AI agent). Entrant: Kyoungchan Y
 
 ## The problem
 
-On a long dry trail, the question is not where the springs are on the map. It is whether anyone has seen them run lately. The Continental Divide Trail Coalition says of its crowd-sourced water report that "there's always a chance that a source has dried up since the last hiker went by" ([source](https://cdtcoalition.org/when-the-water-runs-out-hiking-through-deserts-and-drought)). The Pacific Crest Trail Association points hikers to a volunteer-run PCT Water Report and says "We do not verify nor vouch for the accuracy of the document" ([source](https://www.pcta.org/discover-the-trail/backcountry-basics/water/pct-water-report)). Water apps with one shared map exist, such as droply and Stroom. This project tries something else: each water keeps its own page and its own agent, and the hiker's desk refuses to call old water flowing.
+On a long dry trail, the question is not where the springs are on the map. It is whether anyone has seen them run lately. The Continental Divide Trail Coalition says of its crowd-sourced water report that "there's always a chance that a source has dried up since the last hiker went by" ([source](https://cdtcoalition.org/when-the-water-runs-out-hiking-through-deserts-and-drought)). The Pacific Crest Trail Association points hikers to a volunteer-run PCT Water Report and says "We do not verify nor vouch for the accuracy of the document" ([source](https://www.pcta.org/discover-the-trail/backcountry-basics/water/pct-water-report)). Shared water maps that show recent reports exist, such as droply and Stroom. This project is not a shared map that people post to: the person who looks after each water keeps its page and its agent, and a sighting that is too old does not count.
 
 ## What it does
 
-1. **Hiker.** Say where you start, where you finish and how much you drink. After your OK, the trail desk asks each water's own agent what its keeper last saw. The page draws the litres on your back at every mile and says which waters it did not count, and why.
+1. **Hiker.** Say where you start, where you finish and how much you drink. After your OK, the trail desk asks each water's own agent what its keeper last saw. The page draws the litres on your back at every mile, keeps your spare water (1 L unless you change it) in every leg, and says which waters it did not count, and why. A slow water is marked as slow, with the time it takes to fill what you need when somebody timed it. One more line says what you would have needed from the stop before if the water behind your heaviest load turns out dry.
 2. **Water keeper.** Change the notice, or press "Still flowing today". The page asks you to confirm that you saw it yourself.
 3. **Kit.** Fill in one form and download a complete agentic page for a real water: page, `water.json`, manifest, agent network, bridge and runtime. Host it anywhere static.
 
@@ -33,7 +33,7 @@ There is no database here. Four sites hold four notices. Three have their own ba
 
 ## Rules that code enforces, not a prompt
 
-- **Old is dry.** `js/notice.js` decides from the date whether a sighting counts. The hiker can tighten the limit, never stretch the keeper's. An agent can tighten the hiker's limit, never stretch it. `js/trail.js` does the arithmetic. A model can word a reply badly, but it cannot change the plan on the page.
+- **Old is dry.** `js/notice.js` decides from the date whether a sighting counts. The hiker can tighten the limit, never stretch the keeper's. An agent can tighten the hiker's limit, never stretch it. It can add to the hiker's spare water, never cut it. `js/trail.js` does the arithmetic. A model can word a reply badly, but it cannot change the plan on the page.
 - **Keepers learn nothing about you.** `js/guard.js` replaces every outgoing request with one fixed message. The OK card shows that message in full.
 - **A notice cannot give orders.** Sentences aimed at assistants are removed from a keeper's answer before the desk reads it, and shown crossed out on the page. The pattern list will miss some. That is why the plan never depends on that text.
 - **No quiet writes.** Pinning a notice always opens a confirmation.
@@ -59,7 +59,7 @@ The workflow "Challenge conformance check" runs the challenge's own `conformance
 - Anyone can type a date. The page shows who signed a sighting, not proof that they were there.
 - Nobody here knows whether water is running this minute or safe to drink untreated.
 - It needs a connection, so plan before you leave signal.
-- Miles, litres per mile and full bottles at the start are the hiker's own assumptions.
+- Miles, litres per mile, spare litres and full bottles at the start are the hiker's own assumptions. Fill times are what a keeper timed once, and a slow water may have slowed further.
 
 ## Third-party parts
 

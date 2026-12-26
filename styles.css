@@ -30,6 +30,7 @@ h3{font:700 27px/1.05 var(--head);margin:0}
 .answer{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .answer p{margin:0}
 .big-answer{font:600 34px/1.1 var(--head);margin-bottom:6px!important}
+.answer .answer-note{margin-top:6px}
 .big-answer b{color:var(--water);font-weight:700}
 #load{margin:14px 0 0}
 #load svg{display:block;width:100%;height:auto;font-family:var(--body)}
@@ -38,7 +39,8 @@ h3{font:700 27px/1.05 var(--head);margin:0}
 #load .load-num{font-weight:600;font-size:15px}
 #load .wedge{fill:var(--water-pale)}#load .heavy{fill:var(--water)}
 #load .pin line{stroke:var(--ink)}#load .pin path{fill:#fff;stroke:var(--ink);stroke-width:1.5}
-#load .pin.flowing path,#load .pin.slow path{fill:var(--water);stroke:var(--water)}
+#load .pin.flowing path{fill:var(--water);stroke:var(--water)}#load .pin.slow path{fill:var(--water-pale);stroke:var(--water);stroke-width:2}
+#load .spare-halo{stroke:#fff;stroke-width:4}#load .spare-line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4}
 #load .pin .strike{stroke-width:1.8}
 #load .pin.old text,#load .pin.dry text,#load .pin.unasked text{fill:var(--soft)}
 .ask-row{display:flex;align-items:center;gap:16px;margin:14px 0 0;color:var(--soft);font-size:15px;line-height:1.4}
@@ -54,7 +56,8 @@ button{font-family:var(--body)}
 .sheet p{margin:10px 0 0}
 .sheet .sheet-kind{margin:0;color:var(--soft);font-size:15px}
 .tag{display:inline-block;font:700 19px/1 var(--head);padding:6px 9px;border:2px solid var(--ink)}
-[data-code=flowing] .tag,[data-code=slow] .tag{background:var(--water);border-color:var(--water);color:#fff}
+[data-code=flowing] .tag{background:var(--water);border-color:var(--water);color:#fff}
+[data-code=slow] .tag{background:var(--water-pale);border-color:var(--water);color:var(--ink)}
 .sheet-line{font-weight:600}
 [data-code=unasked]{background:#eef0ee;box-shadow:none}
 .sheet-note{font-size:16px}
