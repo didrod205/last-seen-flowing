@@ -52,18 +52,22 @@ function reply(message, body, origin, by) {
 const flat = (m) => ({ ...m, content: typeof m.content === "string" ? m.content : Array.isArray(m.content) ? m.content.map((p) => p?.text || "").join("") : "" });
 
 async function byModel(env, body, meter) {
-  let used = LIMIT.hold;
+  let used = 0;
+  const names = new Set((body.tools || []).map((t) => t.function.name));
+  const late = new Promise((_, no) => setTimeout(no, 15000, new Error("The model took too long.")));
   try {
-    const late = new Promise((_, no) => setTimeout(no, 15000, new Error("The model took too long.")));
-    const out = await Promise.race([env.AI.run(MODEL, { messages: body.messages.map(flat), tools: body.tools, max_tokens: 900, temperature: 0.1, reasoning_effort: "low" }), late]);
-    if (out.usage) used = out.usage.prompt_tokens * NEURONS.input + out.usage.completion_tokens * NEURONS.output;
-    const m = out.choices?.[0]?.message;
-    const names = new Set((body.tools || []).map((t) => t.function.name));
-    const calls = (m?.tool_calls || []).filter((c) => names.has(c.function?.name)).map((c) => ({ id: c.id || "call_" + crypto.randomUUID().slice(0, 8), type: "function", function: { name: c.function.name, arguments: typeof c.function.arguments === "string" ? c.function.arguments || "{}" : JSON.stringify(c.function.arguments || {}) } }));
-    const content = (m?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-    if (!calls.length && (!content || content.includes("<|"))) { await meter.note("empty answer"); return null; }
-    return calls.length ? { content: "", tool_calls: calls } : { content };
-  } catch (e) { await meter.note(String(e?.message || e).slice(0, 200)); return null; } finally { await meter.settle(used); }
+    // Now and then the model returns nothing. Ask it once more before the fixed rules take over.
+    for (let go = 0; go < 2; go += 1) {
+      const out = await Promise.race([env.AI.run(MODEL, { messages: body.messages.map(flat), tools: body.tools, max_tokens: 900, temperature: go ? 0.4 : 0.1, reasoning_effort: "low" }), late]);
+      used += out.usage ? out.usage.prompt_tokens * NEURONS.input + out.usage.completion_tokens * NEURONS.output : LIMIT.hold;
+      const m = out.choices?.[0]?.message;
+      const calls = (m?.tool_calls || []).filter((c) => names.has(c.function?.name)).map((c) => ({ id: c.id || "call_" + crypto.randomUUID().slice(0, 8), type: "function", function: { name: c.function.name, arguments: typeof c.function.arguments === "string" ? c.function.arguments || "{}" : JSON.stringify(c.function.arguments || {}) } }));
+      const content = (m?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+      if (calls.length) return { content: "", tool_calls: calls };
+      if (content && !content.includes("<|")) return { content };
+    }
+    await meter.note("empty answer twice"); return null;
+  } catch (e) { used += LIMIT.hold; await meter.note(String(e?.message || e).slice(0, 200)); return null; } finally { await meter.settle(used); }
 }
 
 export default {

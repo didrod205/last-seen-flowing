@@ -17,7 +17,7 @@ export const registerActions = (actions) => {
       start_mile: { type: "number", minimum: 0, maximum: 24, description: "Mile where the visitor starts." },
       end_mile: { type: "number", minimum: 0, maximum: 24, description: "Mile where the visitor finishes." },
       litres_per_mile: { type: "number", minimum: 0.1, maximum: 2, description: "Litres the visitor drinks per mile." },
-      trust_days: { type: "integer", minimum: 1, maximum: 60, description: "Oldest sighting, in days, the visitor accepts." },
+      trust_days: { type: "integer", minimum: 1, maximum: 60, description: "Oldest sighting, in days, the visitor accepts. Leave out unless the visitor said it. It can only be tightened here." },
     }),
     execute: (args) => App.page.planCarry(args),
   });

@@ -76,7 +76,7 @@ export class App {
     if (args.start_mile !== undefined) next.from = args.start_mile;
     if (args.end_mile !== undefined) next.to = args.end_mile;
     if (args.litres_per_mile !== undefined) next.rate = args.litres_per_mile;
-    if (args.trust_days !== undefined) next.trustDays = args.trust_days;
+    if (args.trust_days !== undefined) next.trustDays = Math.min(args.trust_days, this.params.trustDays); // an agent may tighten the limit, never stretch it
     const bad = Trail.problem(next);
     if (bad) return { ok: false, reason: bad };
     this.params = next; this.fillForm(); this.render();
@@ -84,12 +84,12 @@ export class App {
     const skipped = p.stops.filter((st) => !st.counts);
     // The words that matter are written here, not by a model.
     const tell = [`Carry ${p.heaviest.litres} L out of ${p.heaviest.from}. That is your heaviest load.`,
-      ...p.legs.map((l) => `Fill up to ${l.litres} L at ${l.from} (mile ${l.mile}): ${l.miles} miles to ${l.to}.`),
+      ...p.legs.map((l) => `Fill up to ${l.litres} L at ${l.from === "Start" ? "the start" : l.from} (mile ${l.mile}): ${l.miles} miles to ${l.to}.`),
       ...skipped.map((st) => `Not counted: ${st.name}. ${st.line}${st.phone && st.code === "old" ? ` Call ${st.phone}.` : ""}`),
       "A sighting is not a promise, so carry extra."].join("\n");
     return {
       ok: true, tell_the_hiker: tell, start_mile: p.from, end_mile: p.to, litres_per_mile: p.rate, day_limit: p.trustDays,
-      carry: p.legs.map((l) => `Fill up to ${l.litres} L at ${l.from} (mile ${l.mile}): ${l.miles} miles to ${l.to}.`),
+      carry: p.legs.map((l) => `Fill up to ${l.litres} L at ${l.from === "Start" ? "the start" : l.from} (mile ${l.mile}): ${l.miles} miles to ${l.to}.`),
       most_you_carry: `${p.heaviest.litres} L, leaving ${p.heaviest.from}`,
       counted: p.stops.filter((s) => s.counts).map((s) => `${s.name}: ${s.line}`),
       not_counted: p.stops.filter((s) => !s.counts).map((s) => `${s.name}: ${s.line}${s.phone && s.code === "old" ? ` Call ${s.phone}.` : ""}`),
@@ -111,7 +111,7 @@ export class App {
   async draftSighting(args) {
     const d = { place: args.water, state: args.state, confirmed_on: args.seen_on, confirmed_by: args.seen_by };
     const current = await Notice.load(this.folder(this.water(d.place) || Trail.WATERS[0])).catch(() => null);
-    d.notice = args.note !== undefined ? args.note : current?.notice || "";
+    d.notice = args.note && !/^(none|n\/a|null)\.?$/i.test(args.note.trim()) ? args.note : current?.notice || "";
     const c = this.checkDraft(d);
     if (!c.ok) return c;
     this.draft = d; this.draftNo += 1;
