@@ -60,7 +60,7 @@ export class Trail {
   }
 
   static withoutLine(p) {
-    return p.without ? `If ${p.without.water} is dry after all, you would have needed ${p.without.litres} L out of ${p.without.from === "Start" ? "the start" : p.without.from}.` : "";
+    return p.without ? `Without ${p.without.water}, you would need ${p.without.litres} L out of ${p.without.from === "Start" ? "the start" : p.without.from}.` : "";
   }
 
   static problem({ from, to, rate, trustDays, spare = 1 }) {
