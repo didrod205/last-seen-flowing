@@ -33,7 +33,7 @@ There is no database here. Four sites hold four notices. Three have their own ba
 
 ## Rules that code enforces, not a prompt
 
-- **Old is dry.** `js/notice.js` decides from the date whether a sighting counts. The hiker can tighten the limit, never stretch the keeper's. `js/trail.js` does the arithmetic. A model can word a reply badly, but it cannot change the plan on the page.
+- **Old is dry.** `js/notice.js` decides from the date whether a sighting counts. The hiker can tighten the limit, never stretch the keeper's. An agent can tighten the hiker's limit, never stretch it. `js/trail.js` does the arithmetic. A model can word a reply badly, but it cannot change the plan on the page.
 - **Keepers learn nothing about you.** `js/guard.js` replaces every outgoing request with one fixed message. The OK card shows that message in full.
 - **A notice cannot give orders.** Sentences aimed at assistants are removed from a keeper's answer before the desk reads it, and shown crossed out on the page. The pattern list will miss some. That is why the plan never depends on that text.
 - **No quiet writes.** Pinning a notice always opens a confirmation.
@@ -41,7 +41,7 @@ There is no database here. Four sites hold four notices. Three have their own ba
 
 ## The default helper
 
-Visitors need no key. The manifest's `base_url` is a small Cloudflare Worker (`worker/`) that runs the network with `gpt-oss-20b` on Workers AI, inside a daily limit. When the limit is reached or the model fails, fixed rules in `worker/rules.js` run the same network: they ask the keepers, call the same tools and answer from the results. Each response names what wrote it in its `model` field. Visitors can use their own key with any OpenAI-compatible endpoint in AI model settings.
+Visitors need no key. The manifest's `base_url` is a small Cloudflare Worker (`worker/`) that runs the network with `gpt-oss-20b` on Workers AI, inside a daily limit, so chat text goes to Cloudflare. When the limit is reached or the model fails, fixed rules in `worker/rules.js` run the same network: they ask the keepers, call the same tools and answer from the results. Each response names what wrote it in its `model` field. Visitors can use their own key with any OpenAI-compatible endpoint in AI model settings.
 
 ## Run and check
 
