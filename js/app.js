@@ -243,7 +243,7 @@ export class App {
   async showKeeper(id) {
     const w = this.water(id);
     const n = await Notice.load(this.folder(w));
-    this.fillSight({ place: id, ...n });
+    this.fillSight({ ...n, place: id });
     $("#keeper-preview").replaceChildren(make("p", "On the post now", "preview-label"), this.sheet(w, n));
     $("#undo").hidden = !n.pinnedHere;
     $("#sight-error").textContent = "";

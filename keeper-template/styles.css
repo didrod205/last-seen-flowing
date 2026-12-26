@@ -122,3 +122,5 @@ body[data-role=keeper] .tries{display:none}
  .how dl{grid-template-columns:1fr;gap:4px}.how dd{margin-bottom:14px}.sheet.big{padding:38px 20px 22px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.nowrap{white-space:nowrap}
